@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         価格比較(Amazon × ヨドバシ)
 // @description  買う物リストを、Amazon とヨドバシのポイント込みの単価でまとめて比べる。価格は「更新」を押したときに取得し、端末の中にだけ保存する。
-// @version      3.1
+// @version      3.2
 // @match        https://bsmlw.github.io/price-compare/*
 // @match        https://www.amazon.co.jp/dp/*
 // @match        https://www.amazon.co.jp/*/dp/*
@@ -303,7 +303,8 @@
     const probe = (url) => new Promise((resolve) => {
       GM.xmlHttpRequest({
         method: 'GET', url, timeout: 15000,
-        onload: (res) => resolve(res.status >= 200 && res.status < 400 && String(res.responseText || '').length > 0),
+        // 中身が空のサイトもあるので、応答が返ってきたかだけを見る
+        onload: (res) => resolve(res.status >= 200 && res.status < 400),
         onerror: () => resolve(false), ontimeout: () => resolve(false),
       });
     });

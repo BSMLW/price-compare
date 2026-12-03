@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         価格比較(Amazon × ヨドバシ)
 // @description  買う物リストを、Amazon とヨドバシのポイント込みの単価でまとめて比べる。価格は「更新」を押したときに取得し、端末の中にだけ保存する。
-// @version      3.1
+// @version      3.2
 // @match        https://bsmlw.github.io/price-compare/*
 // @match        https://www.amazon.co.jp/dp/*
 // @match        https://www.amazon.co.jp/*/dp/*

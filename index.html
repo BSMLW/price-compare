@@ -76,8 +76,9 @@
       return '<div class="card"><ol>' +
         '<li>Safari に戻り、このページのアドレスバーにある <b>ページメニュー</b>(<b class="k">ぁあ</b> や <b class="k">≡</b> のボタン)を押します。</li>' +
         '<li><b class="k">機能拡張</b>(または <b class="k">機能拡張を管理</b>)→ <b class="k">Userscripts</b> を押します。</li>' +
-        '<li><b class="k">このWebサイトで常に許可</b> を選びます。</li>' +
-        '</ol><div class="note">許可するのは、このページ・Amazon・ヨドバシの3つだけです。ほかのサイトでは動きません。</div></div>' +
+        '<li><b class="k">このウェブサイトで常に許可</b> を選びます。</li>' +
+        '</ol><div class="note">「“Userscripts”が…へのアクセスを求めています」という画面が出たときも同じです。<b class="k">常に許可…</b> → <b class="k">このウェブサイトで常に許可</b> を選びます。<b>「1日だけ許可」「すべてのウェブサイトで常に許可」は選ばないでください。</b></div>' +
+        '<div class="note">許可するのは、このページ・Amazon・ヨドバシの3つだけです。ほかのサイトでは動きません。</div></div>' +
         '<button class="btn" data-next>許可した</button>';
     }},
     { title: '価格比較をインストールする', body: function () {
@@ -87,6 +88,7 @@
         (ok ? '' : '<ol>' +
         '<li>下の <b class="k">インストール用のページを開く</b> を押します(文字だらけのページが開きます)。</li>' +
         '<li>そのページで <b>ページメニュー</b> → <b class="k">機能拡張</b> → <b class="k">Userscripts</b> を押します。</li>' +
+        '<li>許可を求める画面が出たら <b class="k">常に許可…</b> → <b class="k">このウェブサイトで常に許可</b>。</li>' +
         '<li>出てきた <b class="k">Install</b> を押します。</li>' +
         '<li>このページに戻って、<b>再読み込み</b> します。</li>' +
         '</ol><a class="btn sub" href="' + SCRIPT + '">インストール用のページを開く</a>') + '</div>' +
@@ -99,7 +101,7 @@
         return '<div class="st ' + (s || '') + '"><span class="ic">' + (s === 'ok' ? '✓' : s === 'ng' ? '!' : '') + '</span>' + name + ': ' + t + '</div>' +
           (s === 'ng' ? '<div style="margin:4px 0 12px"><ol>' +
             '<li>下の住所をコピーして、Safari の<b>新しいタブ</b>のアドレスバーに貼り付けて開きます。</li>' +
-            '<li>そのページで <b>ページメニュー</b> → <b class="k">機能拡張</b> → <b class="k">Userscripts</b> → <b class="k">このWebサイトで常に許可</b>。</li>' +
+            '<li>そのページで <b>ページメニュー</b> → <b class="k">機能拡張</b> → <b class="k">Userscripts</b> → <b class="k">このウェブサイトで常に許可</b>。</li>' +
             '<li>このタブに戻って、<b class="k">もう一度確かめる</b> を押します。</li></ol>' +
             '<div class="copy"><code>' + host + '</code><button data-copy="https://' + host + '/">コピー</button></div></div>' : '');
       };
