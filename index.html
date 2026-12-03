@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="価格比較">
+<title>価格比較</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f5f5f7;color:#1d1d1f;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;-webkit-font-smoothing:antialiased}
+  main{max-width:520px;margin:0 auto;padding:28px 18px 120px}
+  .brand{font-size:13px;font-weight:700;color:#ff9500;letter-spacing:.04em}
+  .bar{display:flex;gap:6px;margin:14px 0 22px}
+  .bar i{flex:1;height:5px;border-radius:3px;background:#dcdce1}
+  .bar i.on{background:#ff9500}
+  .num{font-size:14px;color:#86868b;font-weight:600}
+  h1{font-size:26px;line-height:1.25;margin:4px 0 14px;letter-spacing:-.01em}
+  .card{background:#fff;border-radius:18px;padding:18px;margin-bottom:14px}
+  ol{margin:0;padding-left:1.3em}
+  ol li{margin:8px 0}
+  b.k{display:inline-block;background:#f0f0f2;border-radius:6px;padding:0 6px;font-weight:700}
+  .note{font-size:14px;color:#86868b;margin-top:10px}
+  .btn{display:block;width:100%;text-align:center;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:700;background:#ff9500;color:#fff;text-decoration:none;margin-top:10px;cursor:pointer}
+  .btn.sub{background:#e8e8ed;color:#1d1d1f}
+  .back{background:none;border:0;color:#0071e3;font:inherit;padding:8px 0;margin-top:6px;cursor:pointer}
+  .st{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:#f5f5f7;margin:8px 0;font-weight:600}
+  .st .ic{width:24px;height:24px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;background:#c7c7cc}
+  .st.ok{background:#e8f7ee}.st.ok .ic{background:#1a7f3c}
+  .st.ng{background:#fff1e0}.st.ng .ic{background:#c25e00}
+  .copy{display:flex;gap:8px;align-items:center;margin:6px 0}
+  .copy code{flex:1;background:#f5f5f7;border-radius:10px;padding:10px 12px;font-size:15px}
+  .copy button{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;background:#e8e8ed}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">価格比較 Amazon × ヨドバシ</div>
+  <div class="bar" id="bar"></div>
+  <div id="view"></div>
+</main>
+
+<script>
+(function () {
+  var APPSTORE = 'https://apps.apple.com/jp/app/userscripts/id1463298887';
+  var SCRIPT = 'price-compare.user.js';
+  var root = document.documentElement;
+  var view = document.getElementById('view');
+  var bar = document.getElementById('bar');
+  var installed = function () { return root.dataset.pcx === 'installed'; };
+
+  // 何番目のステップまで進んだか(このページの中だけで覚える。価格などは入らない)
+  var step = 0;
+  try { step = parseInt(localStorage.getItem('pcx-step') || '0', 10) || 0; } catch (e) {}
+  function go(n) { step = n; try { localStorage.setItem('pcx-step', String(n)); } catch (e) {} render(); window.scrollTo(0, 0); }
+
+  var STEPS = [
+    { title: 'Userscripts アプリを入れる', body: function () {
+      return '<div class="card"><ol>' +
+        '<li>下のボタンで App Store を開き、<b class="k">入手</b> を押します(無料)。</li>' +
+        '<li>入ったら、<b>Userscripts アプリを1回だけ開いて</b>、閉じます。</li>' +
+        '</ol><a class="btn sub" href="' + APPSTORE + '">App Store で開く</a>' +
+        '<div class="note">Safari に機能を足すための無料アプリです。</div></div>' +
+        '<button class="btn" data-next>入れて、1回開いた</button>';
+    }},
+    { title: '設定で Userscripts をオンにする', body: function () {
+      return '<div class="card"><ol>' +
+        '<li><b class="k">設定</b> アプリを開きます。</li>' +
+        '<li><b class="k">アプリ</b> → <b class="k">Safari</b> → <b class="k">機能拡張</b> の順に押します。</li>' +
+        '<li><b class="k">Userscripts</b> を押して、スイッチを <b>オン</b> にします。</li>' +
+        '<li>同じ画面の <b class="k">ほかのWebサイト</b> は <b>「確認」のまま</b> にします。</li>' +
+        '</ol><div class="note">設定に「アプリ」が無いときは、<b class="k">設定</b> → <b class="k">Safari</b> → <b class="k">機能拡張</b> です。</div></div>' +
+        '<button class="btn" data-next>オンにした</button>';
+    }},
+    { title: 'このページで Userscripts を許可する', body: function () {
+      return '<div class="card"><ol>' +
+        '<li>Safari に戻り、このページのアドレスバーにある <b>ページメニュー</b>(<b class="k">ぁあ</b> や <b class="k">≡</b> のボタン)を押します。</li>' +
+        '<li><b class="k">機能拡張</b>(または <b class="k">機能拡張を管理</b>)→ <b class="k">Userscripts</b> を押します。</li>' +
+        '<li><b class="k">このWebサイトで常に許可</b> を選びます。</li>' +
+        '</ol><div class="note">許可するのは、このページ・Amazon・ヨドバシの3つだけです。ほかのサイトでは動きません。</div></div>' +
+        '<button class="btn" data-next>許可した</button>';
+    }},
+    { title: '価格比較をインストールする', body: function () {
+      var ok = installed();
+      return '<div class="card">' +
+        '<div class="st ' + (ok ? 'ok' : '') + '"><span class="ic">' + (ok ? '✓' : '') + '</span>' + (ok ? 'インストールできました' : 'まだインストールされていません') + '</div>' +
+        (ok ? '' : '<ol>' +
+        '<li>下の <b class="k">インストール用のページを開く</b> を押します(文字だらけのページが開きます)。</li>' +
+        '<li>そのページで <b>ページメニュー</b> → <b class="k">機能拡張</b> → <b class="k">Userscripts</b> を押します。</li>' +
+        '<li>出てきた <b class="k">Install</b> を押します。</li>' +
+        '<li>このページに戻って、<b>再読み込み</b> します。</li>' +
+        '</ol><a class="btn sub" href="' + SCRIPT + '">インストール用のページを開く</a>') + '</div>' +
+        (ok ? '<button class="btn" data-next>次へ</button>' : '<button class="btn" data-reload>インストールした(再読み込み)</button>');
+    }},
+    { title: 'Amazon とヨドバシを使えるようにする', body: function () {
+      var a = root.dataset.pcxAmazon, y = root.dataset.pcxYodo;
+      var row = function (s, name, host) {
+        var t = s === 'ok' ? '使えます' : s === 'ng' ? 'まだ使えません' : '確かめています…';
+        return '<div class="st ' + (s || '') + '"><span class="ic">' + (s === 'ok' ? '✓' : s === 'ng' ? '!' : '') + '</span>' + name + ': ' + t + '</div>' +
+          (s === 'ng' ? '<div style="margin:4px 0 12px"><ol>' +
+            '<li>下の住所をコピーして、Safari の<b>新しいタブ</b>のアドレスバーに貼り付けて開きます。</li>' +
+            '<li>そのページで <b>ページメニュー</b> → <b class="k">機能拡張</b> → <b class="k">Userscripts</b> → <b class="k">このWebサイトで常に許可</b>。</li>' +
+            '<li>このタブに戻って、<b class="k">もう一度確かめる</b> を押します。</li></ol>' +
+            '<div class="copy"><code>' + host + '</code><button data-copy="https://' + host + '/">コピー</button></div></div>' : '');
+      };
+      var both = a === 'ok' && y === 'ok';
+      return '<div class="card">' + row(a, 'Amazon', 'www.amazon.co.jp') + row(y, 'ヨドバシ', 'www.yodobashi.com') +
+        '<div class="note">Safari では Amazon にログインしないで使ってください。</div></div>' +
+        (both ? '<button class="btn" data-next>次へ</button>' : '<button class="btn sub" data-check>もう一度確かめる</button>');
+    }, enter: function () { document.dispatchEvent(new Event('pcx:check')); } },
+    { title: 'ホーム画面に追加する', body: function () {
+      return '<div class="card"><ol>' +
+        '<li>Safari の <b>共有ボタン</b>(四角から矢印が出ているボタン)を押します。</li>' +
+        '<li><b class="k">ホーム画面に追加</b> →  <b class="k">追加</b> を押します。</li>' +
+        '</ol><div class="note">次からは、ホーム画面の「価格比較」を押すだけで比べられます。</div></div>' +
+        '<button class="btn" data-finish>設定を終える</button>';
+    }},
+  ];
+
+  function render() {
+    // スクリプトが動いていれば、インストールのステップまでは済んでいる
+    if (installed() && step < 3) step = 3;
+    if (step >= STEPS.length) step = STEPS.length - 1;
+    var s = STEPS[step];
+    bar.innerHTML = STEPS.map(function (_, i) { return '<i class="' + (i <= step ? 'on' : '') + '"></i>'; }).join('');
+    view.innerHTML = '<div class="num">ステップ ' + (step + 1) + ' / ' + STEPS.length + '</div><h1>' + s.title + '</h1>' + s.body() +
+      (step > 0 ? '<button class="back" data-back>‹ 前のステップ</button>' : '');
+    bind();
+  }
+  function bind() {
+    var q = function (sel) { return view.querySelector(sel); };
+    if (q('[data-next]')) q('[data-next]').onclick = function () { go(step + 1); if (STEPS[step].enter) STEPS[step].enter(); };
+    if (q('[data-back]')) q('[data-back]').onclick = function () { go(step - 1); };
+    if (q('[data-reload]')) q('[data-reload]').onclick = function () { location.reload(); };
+    if (q('[data-check]')) q('[data-check]').onclick = function () { document.dispatchEvent(new Event('pcx:check')); };
+    if (q('[data-finish]')) q('[data-finish]').onclick = function () {
+      if (!installed()) { go(3); return; }
+      try { localStorage.removeItem('pcx-step'); } catch (e) {}
+      document.dispatchEvent(new Event('pcx:finish'));
+    };
+    view.querySelectorAll('[data-copy]').forEach(function (b) {
+      b.onclick = function () {
+        var t = b.getAttribute('data-copy');
+        (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'コピー済み'; },
+          function () { window.prompt('長押しでコピーしてください', t); });
+      };
+    });
+  }
+
+  // スクリプトからの知らせ(インストール済み・許可の確認結果)で画面を更新する
+  document.addEventListener('pcx:ready', function () { render(); if (STEPS[step].enter) STEPS[step].enter(); });
+  document.addEventListener('pcx:status', render);
+  render();
+  if (installed() && STEPS[step].enter) STEPS[step].enter();
+})();
+</script>
+</body>
+</html>
