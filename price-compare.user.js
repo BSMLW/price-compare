@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         価格比較(Amazon × ヨドバシ)
 // @description  買う物リストを、Amazon とヨドバシのポイント込みの単価でまとめて比べる。価格は「更新」を押したときに取得し、端末の中にだけ保存する。
-// @version      3.3
+// @version      3.4
 // @match        https://bsmlw.github.io/price-compare/*
 // @match        https://www.amazon.co.jp/dp/*
 // @match        https://www.amazon.co.jp/*/dp/*
@@ -29,6 +29,8 @@
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const PC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
   const GAP_MS = 1500;          // 取得の間隔(連続で取りに行かない)
+  const VERSION = '3.4';        // 上げるたびに @version と必ず揃える(案内ページ・新しい版のお知らせが使う)
+  const verCmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; };
   const LIST_KEY = 'items';     // 保存するのは商品の識別子と名前だけ(価格は保存しない)
 
   const getList = async () => (await GM.getValue(LIST_KEY, [])) || [];
@@ -219,7 +221,9 @@
     .pcx-edit .t{flex:1;font-weight:600;font-size:14px;line-height:1.3}
     .pcx-edit button{padding:8px 12px;font-size:15px;min-width:40px}
     .pcx-edit button.del{color:#c8102e}
-    .pcx-empty{background:#fff;border:1px solid #d5d9e0;border-radius:22px;padding:20px;line-height:1.7}`;
+    .pcx-empty{background:#fff;border:1px solid #d5d9e0;border-radius:22px;padding:20px;line-height:1.7}
+    .pcx-updbox{background:#fff4e0;border:2px solid #ff9500;border-radius:16px;padding:12px 14px;margin:8px 0 14px;font-size:14px;line-height:1.5}
+    .pcx a.pcx-updbtn{display:block;margin-top:10px;text-align:center;background:#ff9500;color:#fff;font-weight:700;border-radius:999px;padding:11px}`;
   function el(cls) {
     if (!document.getElementById('pcx-css')) {
       const st = document.createElement('style');
@@ -308,6 +312,8 @@
     const root = document.documentElement;
     // 案内のページに「スクリプトが動いている」ことを知らせる(ステップ4の ✓)
     root.dataset.pcx = 'installed';
+    root.dataset.pcxVersion = VERSION;
+    document.dispatchEvent(new Event('pcx:ready'));   // 先に知らせる(あとの読み込みを待たない)
 
     // 許可の確認: 各サイトの robots.txt を1回だけ読む(価格は取らない)
     const probe = (url) => new Promise((resolve) => {
@@ -355,6 +361,18 @@
       for (const k in cache) { const { fresh, ...rest } = cache[k]; out[k] = rest; }
       return GM.setValue(CACHE_KEY, out);
     };
+    // 新しい版のお知らせ: 開いたときに1回だけ meta.js の @version を読む(Userscripts の自動更新に頼らない)
+    let newer = null;
+    const paintBanner = () => {
+      const box = page.querySelector('.pcx-upd');
+      if (!box) return;
+      box.innerHTML = newer ? `<div class="pcx-updbox"><b>新しい版 v${esc(newer)} があります</b>(いまは v${VERSION})<br>下のボタンで開いたページで、アドレスバーの ページメニュー → 機能拡張 → Userscripts →「インストール」を押してください。<a class="pcx-updbtn" href="${SITE}price-compare.user.js">更新する</a></div>` : '';
+    };
+    (async () => {
+      const r = await fetchDoc(SITE + 'price-compare.meta.js?t=' + Date.now(), false);
+      const m = String(r.text || '').match(/@version\s+(\S+)/);
+      if (r.ok && m && verCmp(m[1], VERSION) > 0) { newer = m[1]; paintBanner(); }
+    })();
     const fmtTime = (t) => new Date(t).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
     async function fetchAmazon(it) {
@@ -408,8 +426,8 @@
       const isCurrent = () => myRun === runId;
       const list = await getList();
       const head = `<div class="pcx-top"><h1 class="pcx-h1">価格比較</h1>
-          <div><button class="ghost add">＋追加</button>${list.length ? '<button class="ghost edit">編集</button>' : ''}</div></div>`;
-      const foot = `<p class="mut" style="margin-top:16px">単価はポイント込み(価格 − ポイント、1pt=1円。ヨドバシはゴールドポイント)。価格は「更新」を押したときに取得し、この iPhone の中にだけ保存します。<br><a href="#setup" class="setup">設定の手順を見る</a></p>`;
+          <div><button class="ghost add">＋追加</button>${list.length ? '<button class="ghost edit">編集</button>' : ''}</div></div><div class="pcx-upd"></div>`;
+      const foot = `<p class="mut" style="margin-top:16px">単価はポイント込み(価格 − ポイント、1pt=1円。ヨドバシはゴールドポイント)。価格は「更新」を押したときに取得し、この iPhone の中にだけ保存します。<br><a href="#setup" class="setup">設定の手順を見る</a>・v${VERSION}</p>`;
       if (!list.length) {
         page.innerHTML = head + `<div class="pcx-empty" style="margin-top:14px"><b>比較リストは空です</b><br>
           右上の「＋追加」から、Amazon の商品のリンクを貼り付けて追加します。<br>
@@ -482,6 +500,7 @@
       ]);
     }
     function bindHead() {
+      paintBanner();
       page.querySelector('.add').onclick = showAdd;
       const ed = page.querySelector('.edit');
       if (ed) ed.onclick = () => { runId++; showEdit(); };
