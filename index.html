@@ -113,8 +113,11 @@
     { title: 'ホーム画面に追加する', body: function () {
       return '<div class="card"><ol>' +
         '<li>Safari の <b>共有ボタン</b>(四角から矢印が出ているボタン)を押します。</li>' +
-        '<li><b class="k">ホーム画面に追加</b> →  <b class="k">追加</b> を押します。</li>' +
-        '</ol><div class="note">次からは、ホーム画面の「価格比較」を押すだけで比べられます。</div></div>' +
+        '<li><b class="k">ホーム画面に追加</b> を押します。</li>' +
+        '<li><b class="k">Webアプリとして開く</b> を <b>オフ</b> にします(スイッチが白くなればオフ)。</li>' +
+        '<li><b class="k">追加</b> を押します。</li>' +
+        '</ol><div class="note">オンのままだと、Userscripts が動かず、リストや価格の保存先も別になって消えます。</div>' +
+        '<div class="note">次からは、ホーム画面の「価格比較」を押すだけで比べられます。</div></div>' +
         '<button class="btn" data-finish>設定を終える</button>';
     }},
   ];

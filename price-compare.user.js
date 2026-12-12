@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         価格比較(Amazon × ヨドバシ)
 // @description  買う物リストを、Amazon とヨドバシのポイント込みの単価でまとめて比べる。価格は「更新」を押したときに取得し、端末の中にだけ保存する。
-// @version      3.2
+// @version      3.3
 // @match        https://bsmlw.github.io/price-compare/*
 // @match        https://www.amazon.co.jp/dp/*
 // @match        https://www.amazon.co.jp/*/dp/*
@@ -181,35 +181,45 @@
     .pcx .mut{color:#86868b;font-size:13px}
     .pcx input{font:inherit;font-size:16px;width:100%;padding:12px 14px;border:1px solid #d2d2d7;border-radius:12px;margin:8px 0}
     .pcx-fab{right:12px;bottom:96px;display:flex;gap:8px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.18))}
+    .pcx-fab button{padding:11px 18px;font-size:16px}
     .pcx-sheet{left:8px;right:8px;bottom:8px;max-height:75vh;overflow:auto;background:#fff;border-radius:18px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
     .pcx-opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px!important;border-radius:14px!important;background:#f5f5f7!important;font-weight:500!important}
-    .pcx-page{inset:0;overflow:auto;background:#f5f5f7;padding:20px 14px 60px}
-    .pcx-h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:0}
-    .pcx-top{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:4px}
-    .pcx-card{background:#fff;border-radius:18px;padding:14px 14px 12px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-    .pcx-name{font-weight:700;font-size:16px;line-height:1.3}
-    .pcx-badge{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
-    .pcx-badge.a{background:#fff1e0;color:#c25e00}
-    .pcx-badge.y{background:#fde8e8;color:#c8102e}
-    .pcx-badge.n{background:#f0f0f2;color:#86868b}
-    .pcx a.pcx-shop{color:#1d1d1f}
-    .pcx-shop{display:grid;grid-template-columns:72px 1fr auto;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;margin-top:8px;background:#f5f5f7}
-    .pcx-shop.win{background:#e8f7ee}
-    .pcx-shop .lbl{font-weight:700;font-size:14px}
-    .pcx-shop .per{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-    .pcx-shop .per small{font-size:12px;font-weight:600;color:#86868b;margin-left:2px}
-    .pcx-shop.win .per{color:#1a7f3c}
-    .pcx-shop .det{text-align:right;font-size:12px;color:#86868b;font-variant-numeric:tabular-nums;line-height:1.35}
-    .pcx-shop .det b{color:#1d1d1f;font-size:14px}
+    .pcx-page{inset:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#eceef2;padding:22px max(14px,calc((100% - 540px)/2)) 90px}
+    .pcx-h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:0}
+    .pcx-top{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:6px}
+    .pcx-bar{display:flex;align-items:center;justify-content:space-between;margin:6px 0 18px}
+    .pcx-bar button{padding:9px 18px}
+    .pcx-card{background:#fff;border-radius:22px;padding:16px;margin-bottom:24px;border:1px solid #d5d9e0;box-shadow:0 8px 22px rgba(20,30,50,.12)}
+    .pcx-head{padding-bottom:12px;margin-bottom:6px;border-bottom:1px solid #eceef2}
+    .pcx-name{font-weight:800;font-size:17px;line-height:1.35}
+    .pcx-badge{display:inline-block;margin-top:9px;font-size:14px;font-weight:800;padding:5px 13px;border-radius:999px}
+    .pcx-badge.a{background:#ff9500;color:#fff}
+    .pcx-badge.y{background:#c8102e;color:#fff}
+    .pcx-badge.eq{background:#636366;color:#fff}
+    .pcx-badge.n{background:#e8e8ed;color:#6e6e73}
+    .pcx a.pcx-shop{display:block;color:#1d1d1f;padding:12px 14px;border-radius:16px;margin-top:8px;background:#f5f5f7;border:2px solid transparent}
+    .pcx-shop .top{display:flex;align-items:center;gap:8px}
+    .pcx-shop .lbl{font-weight:700;font-size:15px}
+    .pcx-shop .tag{font-size:12px;font-weight:800;color:#fff;background:#1a7f3c;border-radius:999px;padding:2px 10px}
+    .pcx-shop .per{margin-left:auto;font-size:22px;font-weight:800;color:#6e6e73;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+    .pcx-shop .per small{font-size:12px;font-weight:600;color:#86868b;margin-left:3px}
+    .pcx-shop .det{margin-top:4px;font-size:12px;color:#86868b;font-variant-numeric:tabular-nums}
+    .pcx-shop .det b{color:#3a3a3c;font-size:13px}
+    .pcx a.pcx-shop.win{background:#e8f7ee;border-color:#1a7f3c;padding:16px 14px}
+    .pcx-shop.win .lbl{font-size:17px}
+    .pcx-shop.win .per{font-size:40px;line-height:1;color:#1a7f3c}
+    .pcx-shop.win .per small{font-size:14px;color:#1a7f3c}
+    .pcx-shop.win .det{color:#4d6b57}
+    .pcx-shop.eq .per{color:#1d1d1f}
     .pcx-shop.na .per{font-size:14px;color:#86868b;font-weight:600}
-    .pcx-save{margin-top:8px;font-size:13px;color:#1a7f3c;font-weight:600}
-    .pcx-skel{height:120px;background:linear-gradient(90deg,#fff 0%,#f0f0f2 50%,#fff 100%);background-size:200% 100%;animation:pcxs 1.2s infinite;border-radius:18px;margin-bottom:12px}
+    .pcx-save{margin-top:12px;padding:11px 12px;border-radius:12px;background:#1a7f3c;color:#fff;font-size:14px;font-weight:700;text-align:center}
+    .pcx-skel{height:210px;background:linear-gradient(90deg,#fff 0%,#f0f0f2 50%,#fff 100%);background-size:200% 100%;animation:pcxs 1.2s infinite;border-radius:22px;margin-bottom:24px}
     @keyframes pcxs{0%{background-position:200% 0}100%{background-position:-200% 0}}
-    .pcx-edit{display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:10px 10px 10px 14px;margin-bottom:8px}
+    .pcx-edit{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #d5d9e0;border-radius:16px;padding:12px 12px 12px 14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(20,30,50,.06)}
     .pcx-edit .t{flex:1;font-weight:600;font-size:14px;line-height:1.3}
-    .pcx-edit button{padding:6px 10px;font-size:14px}
+    .pcx-edit button{padding:8px 12px;font-size:15px;min-width:40px}
     .pcx-edit button.del{color:#c8102e}
-    .pcx-empty{background:#fff;border-radius:18px;padding:18px;line-height:1.6}`;
+    .pcx-empty{background:#fff;border:1px solid #d5d9e0;border-radius:22px;padding:20px;line-height:1.7}`;
   function el(cls) {
     if (!document.getElementById('pcx-css')) {
       const st = document.createElement('style');
@@ -407,8 +417,8 @@
         bindHead(); return;
       }
       page.innerHTML = head + `
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-          <span class="mut st">読み込み中…</span><button class="refresh" style="padding:6px 14px">↻ 更新</button></div>
+        <div class="pcx-bar">
+          <span class="mut st">読み込み中…</span><button class="refresh pri">↻ 更新</button></div>
         <div class="cards">${list.map(() => '<div class="pcx-skel"></div>').join('')}</div>` + foot;
       bindHead();
       page.querySelector('.refresh').onclick = async () => { for (const k in cache) delete cache[k]; await saveCache(); showCompare(); };
@@ -428,23 +438,32 @@
         const { a, aErr } = c.a;
         const { y, yErr } = c.y;
         const same = a && y && a.cap.unit === y.cap.unit;
-        const win = same ? (a.per <= y.per ? 'a' : 'y') : '';
-        const unit = (a || y) ? (a || y).cap.unit : '';
-        const shop = (key, label, v, err, href) => v
-          ? `<a class="pcx-shop ${win === key ? 'win' : ''}" href="${href}">
-               <span class="lbl">${label}</span>
-               <span class="per">${v.per.toFixed(2)}<small>円/${unit}</small></span>
-               <span class="det"><b>${yen(v.net)}</b><br>${yen(v.price)} − ${v.pt}pt・${v.cap.total.toLocaleString()}${v.cap.unit}</span></a>`
-          : `<a class="pcx-shop na" href="${href}"><span class="lbl">${label}</span><span class="per">${esc(err)}</span><span></span></a>`;
-        let save = '';
-        if (win) {
-          const w = win === 'a' ? a : y, l = win === 'a' ? y : a;
-          const diff = Math.round((l.per - w.per) * w.cap.total);
-          save = `<div class="pcx-save">${win === 'a' ? 'Amazon' : 'ヨドバシ'}の ${w.cap.total.toLocaleString()}${unit} 分で 約${yen(diff)} おトク</div>`;
+        const r2 = (v) => Math.round(v * 100) / 100;
+        let win = '', diff = 0;
+        if (same) {
+          const lo = a.per <= y.per ? a : y, hi = lo === a ? y : a;
+          diff = Math.round((hi.per - lo.per) * lo.cap.total);
+          // 画面の小数2桁で同じ、または差が1円未満なら「同じ値段」(Hiroki 決定 12/12)
+          win = (r2(a.per) === r2(y.per) || diff < 1) ? 'eq' : (lo === a ? 'a' : 'y');
         }
+        const unit = (a || y) ? (a || y).cap.unit : '';
+        const shop = (key, label, v, err, href) => {
+          const cls = win === 'eq' ? (v ? 'eq' : '') : win === key ? 'win' : win ? 'lose' : '';
+          return v
+            ? `<a class="pcx-shop ${cls}" href="${href}">
+                 <div class="top"><span class="lbl">${label}</span>${win === key ? '<span class="tag">安い</span>' : ''}<span class="per">${v.per.toFixed(2)}<small>円/${unit}</small></span></div>
+                 <div class="det">${yen(v.price)} − ${v.pt}pt = <b>${yen(v.net)}</b>・${v.cap.total.toLocaleString()}${v.cap.unit}</div></a>`
+            : `<a class="pcx-shop na" href="${href}"><div class="top"><span class="lbl">${label}</span><span class="per">${esc(err)}</span></div></a>`;
+        };
+        let save = '';
+        if (win === 'a' || win === 'y') {
+          const w = win === 'a' ? a : y;
+          save = `<div class="pcx-save">${win === 'a' ? 'Amazon' : 'ヨドバシ'}で買うと ${w.cap.total.toLocaleString()}${unit} 分で 約${yen(diff)} おトク</div>`;
+        }
+        const badge = win === 'a' ? 'Amazonが安い' : win === 'y' ? 'ヨドバシが安い' : win === 'eq' ? '同じ値段' : '比較できません';
         cards[i].outerHTML = `<div class="pcx-card">
-            <div class="pcx-name">${esc(shortName(it))}</div>
-            <span class="pcx-badge ${win || 'n'}">${win === 'a' ? 'Amazonが安い' : win === 'y' ? 'ヨドバシが安い' : '比較できません'}</span>
+            <div class="pcx-head"><div class="pcx-name">${esc(shortName(it))}</div>
+            <span class="pcx-badge ${win || 'n'}">${badge}</span></div>
             ${shop('a', 'Amazon', a, aErr, 'https://www.amazon.co.jp/dp/' + it.asin)}
             ${shop('y', 'ヨドバシ', y, yErr, it.yId ? 'https://www.yodobashi.com/product/' + it.yId + '/' : 'javascript:void(0)')}
             ${save}
